@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Инфо-система телеканала</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<header>
+    <h1>Информационно-справочная система телеканала</h1>
+    <nav>
+        <a href="/about.html">Об авторе</a>
+        <button id="logoutBtn" class="ghost" hidden>Выйти</button>
+    </nav>
+</header>
+
+<main>
+    <section id="authSection">
+        <div class="card">
+            <h2>Авторизация</h2>
+            <form id="loginForm">
+                <label>Логин
+                    <input type="text" name="username" required>
+                </label>
+                <label>Пароль
+                    <input type="password" name="password" required>
+                </label>
+                <button type="submit">Войти</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2>Регистрация</h2>
+            <form id="registerForm">
+                <label>Логин
+                    <input type="text" name="username" required minlength="3">
+                </label>
+                <label>Пароль
+                    <input type="password" name="password" required minlength="6">
+                </label>
+                <label>ФИО
+                    <input type="text" name="fullName" required>
+                </label>
+                <label>Email
+                    <input type="email" name="email" required>
+                </label>
+                <button type="submit">Создать аккаунт</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="dashboard" hidden>
+        <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <h2 style="color: white; border-bottom-color: rgba(255,255,255,0.3);">👋 Добро пожаловать, <span id="currentUser"></span>!</h2>
+            <p style="font-size: 1.1rem; margin: 0.5rem 0;">Ваша роль: <strong id="currentRole" style="text-transform: uppercase;"></strong></p>
+            <p style="opacity: 0.9; margin-top: 0.5rem;">Используйте поиск и фильтры для быстрого доступа к нужным программам</p>
+        </div>
+
+        <div class="card">
+            <h2>🔍 Поиск и сортировка</h2>
+            <form id="filterForm">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                    <input type="text" name="q" placeholder="🔎 Название, ведущий, категория">
+                    <input type="text" name="category" placeholder="📂 Категория">
+                    <select name="sortBy">
+                        <option value="startTime">📅 Дата выхода</option>
+                        <option value="title">📝 Название</option>
+                        <option value="rating">⭐ Рейтинг</option>
+                        <option value="category">📂 Категория</option>
+                    </select>
+                    <select name="direction">
+                        <option value="asc">⬆️ По возрастанию</option>
+                        <option value="desc">⬇️ По убыванию</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="submit" style="flex: 1;">🔎 Применить фильтры</button>
+                    <button type="button" id="clearFiltersBtn" class="ghost">🗑️ Очистить</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📺 Сетка вещания</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Категория</th>
+                        <th>Ведущий</th>
+                        <th>Дата и время</th>
+                        <th>Длительность</th>
+                        <th>Рейтинг</th>
+                        <th>Прямой эфир</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody id="programTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" id="editorPanel" hidden>
+            <h2>Добавление / редактирование программы</h2>
+            <form id="programForm">
+                <input type="hidden" name="id">
+                <label>Название
+                    <input type="text" name="title" required>
+                </label>
+                <label>Категория
+                    <input type="text" name="category" required>
+                </label>
+                <label>Ведущий
+                    <input type="text" name="host" required>
+                </label>
+                <label>Дата и время начала
+                    <input type="datetime-local" name="startTime" required>
+                </label>
+                <label>Длительность (мин)
+                    <input type="number" name="durationMinutes" min="5" max="600" required>
+                </label>
+                <label>Рейтинг (0-5)
+                    <input type="number" step="0.1" min="0" max="5" name="rating" required>
+                </label>
+                <label>Описание
+                    <textarea name="description" maxlength="512"></textarea>
+                </label>
+                <label class="inline">
+                    <input type="checkbox" name="liveBroadcast">
+                    Прямой эфир
+                </label>
+                <div class="form-actions">
+                    <button type="submit">Сохранить</button>
+                    <button type="button" id="resetFormBtn" class="ghost">Очистить</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📊 Статистика</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <p class="stat-value" id="statUsers">0</p>
+                    <p class="stat-label">👥 Пользователей</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-value" id="statPrograms">0</p>
+                    <p class="stat-label">📺 Всего программ</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-value" id="statLive">0</p>
+                    <p class="stat-label">🔴 В прямом эфире</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-value" id="statRating">0.0</p>
+                    <p class="stat-label">⭐ Средний рейтинг</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-value" id="statUpcoming">0</p>
+                    <p class="stat-label">⏰ Предстоящих</p>
+                </div>
+            </div>
+            <div class="stats" style="margin-top: 1rem;">
+                <div class="stat-card">
+                    <p class="stat-value" id="statWait">0</p>
+                    <p class="stat-label">⏱️ Среднее ожидание (мин)</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-value" id="statCategory" style="font-size: 1.5rem;">—</p>
+                    <p class="stat-label">🏆 Популярная категория</p>
+                </div>
+            </div>
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3>Рейтинг программ</h3>
+                    <canvas id="ratingChart" height="120"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Распределение по категориям</h3>
+                    <canvas id="categoryChart" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="adminPanel" hidden>
+            <h2>Управление пользователями (только админ)</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Логин</th>
+                    <th>ФИО</th>
+                    <th>Email</th>
+                    <th>Роль</th>
+                    <th>Изменить</th>
+                </tr>
+                </thead>
+                <tbody id="userTable"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div id="notificationContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-xodEc/WWEDuJeayQMZT6X0hgqP/d9vywgq6Z9erjRzCQXDpUe1koXSPoaqe7iT+d" crossorigin="anonymous"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
+
