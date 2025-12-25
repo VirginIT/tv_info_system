@@ -16,17 +16,40 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.Optional;
 
+/**
+ * Фильтр для JWT аутентификации.
+ * Перехватывает HTTP запросы, извлекает JWT токен из заголовка Authorization,
+ * валидирует его и устанавливает аутентификацию в SecurityContext.
+ *
+ * @author stefas
+ */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserService userService;
 
+    /**
+     * Конструктор фильтра JWT аутентификации.
+     *
+     * @param jwtService сервис для работы с JWT токенами
+     * @param userService сервис для работы с пользователями
+     */
     public JwtAuthenticationFilter(JwtService jwtService, UserService userService) {
         this.jwtService = jwtService;
         this.userService = userService;
     }
 
+    /**
+     * Обрабатывает HTTP запрос, извлекает и валидирует JWT токен.
+     * Устанавливает аутентификацию в SecurityContext, если токен валиден.
+     *
+     * @param request HTTP запрос
+     * @param response HTTP ответ
+     * @param filterChain цепочка фильтров
+     * @throws ServletException если произошла ошибка сервлета
+     * @throws IOException если произошла ошибка ввода-вывода
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -48,6 +71,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
+    /**
+     * Извлекает JWT токен из заголовка Authorization.
+     * Ожидает формат "Bearer <token>".
+     *
+     * @param authHeader значение заголовка Authorization
+     * @return Optional с токеном, если он найден
+     */
     private Optional<String> extractToken(String authHeader) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return Optional.empty();

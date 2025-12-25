@@ -15,6 +15,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+/**
+ * Контроллер для аутентификации и регистрации пользователей.
+ * Обрабатывает запросы на вход в систему и регистрацию новых пользователей.
+ *
+ * @author stefas
+ */
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "*")
@@ -24,12 +30,26 @@ public class AuthController {
     private final UserService userService;
     private final JwtService jwtService;
 
+    /**
+     * Конструктор контроллера аутентификации.
+     *
+     * @param authenticationManager менеджер аутентификации Spring Security
+     * @param userService сервис для работы с пользователями
+     * @param jwtService сервис для работы с JWT токенами
+     */
     public AuthController(AuthenticationManager authenticationManager, UserService userService, JwtService jwtService) {
         this.authenticationManager = authenticationManager;
         this.userService = userService;
         this.jwtService = jwtService;
     }
 
+    /**
+     * Регистрирует нового пользователя в системе.
+     * После успешной регистрации возвращает JWT токен для аутентификации.
+     *
+     * @param request данные для регистрации (username, password, fullName, email)
+     * @return ответ с JWT токеном и информацией о пользователе
+     */
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         User user = userService.register(request);
@@ -37,6 +57,13 @@ public class AuthController {
         return ResponseEntity.ok(new AuthResponse(token, user.getUsername(), user.getRole()));
     }
 
+    /**
+     * Аутентифицирует пользователя в системе.
+     * Проверяет учетные данные и возвращает JWT токен при успешной аутентификации.
+     *
+     * @param request данные для входа (username, password)
+     * @return ответ с JWT токеном и информацией о пользователе
+     */
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequest request) {
         Authentication authentication = authenticationManager.authenticate(

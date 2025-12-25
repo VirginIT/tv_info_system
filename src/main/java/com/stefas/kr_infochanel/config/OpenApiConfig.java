@@ -6,9 +6,21 @@ import io.swagger.v3.oas.models.info.License;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Конфигурация OpenAPI/Swagger для документации API.
+ * Настраивает метаданные API для отображения в Swagger UI.
+ *
+ * @author stefas
+ */
 @Configuration
 public class OpenApiConfig {
 
+    /**
+     * Создает конфигурацию OpenAPI для документации API.
+     * Определяет название, описание, версию и лицензию API.
+     *
+     * @return объект конфигурации OpenAPI
+     */
     @Bean
     public OpenAPI infoChannelApi() {
         return new OpenAPI()

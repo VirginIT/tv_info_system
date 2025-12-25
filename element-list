@@ -1,0 +1,8 @@
+com.stefas.kr_infochanel
+com.stefas.kr_infochanel.config
+com.stefas.kr_infochanel.controller
+com.stefas.kr_infochanel.dto
+com.stefas.kr_infochanel.model
+com.stefas.kr_infochanel.repository
+com.stefas.kr_infochanel.security
+com.stefas.kr_infochanel.service

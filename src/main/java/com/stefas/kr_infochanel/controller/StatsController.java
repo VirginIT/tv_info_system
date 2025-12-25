@@ -10,6 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Контроллер для получения статистики системы.
+ * Предоставляет аналитические данные о пользователях и телепрограммах.
+ *
+ * @author stefas
+ */
 @RestController
 @RequestMapping("/api/stats")
 @CrossOrigin(origins = "*")
@@ -17,10 +23,21 @@ public class StatsController {
 
     private final StatsService statsService;
 
+    /**
+     * Конструктор контроллера статистики.
+     *
+     * @param statsService сервис для получения статистики
+     */
     public StatsController(StatsService statsService) {
         this.statsService = statsService;
     }
 
+    /**
+     * Возвращает статистику системы.
+     * Включает информацию о пользователях, программах, рейтингах и категориях.
+     *
+     * @return карта со статистическими данными
+     */
     @GetMapping
     public ResponseEntity<Map<String, Object>> stats() {
         Map<String, Object> stats = new HashMap<>();
